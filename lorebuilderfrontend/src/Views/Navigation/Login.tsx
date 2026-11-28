@@ -40,8 +40,8 @@ function LoginBlock ({username, password, setUsername, setPassword, onSubmit, se
     )
 }
 
-function RegisterBlock({username, password, setUsername, setPassword, setDateOfBirth, setIsLogin, onSubmit} 
-    : {username: string, password: string, setUsername: (text: string) => void, setPassword: (text: string) => void, setDateOfBirth: (text: string) => void, setIsLogin: (b: boolean) => void, onSubmit: () => void}
+function RegisterBlock({username, password, dateOfBirth, setUsername, setPassword, setDateOfBirth, setIsLogin, onSubmit} 
+    : {username: string, password: string, dateOfBirth: string, setUsername: (text: string) => void, setPassword: (text: string) => void, setDateOfBirth: (text: string) => void, setIsLogin: (b: boolean) => void, onSubmit: () => void}
     )
 {
     return (
@@ -51,19 +51,20 @@ function RegisterBlock({username, password, setUsername, setPassword, setDateOfB
                         <Stack direction='column' spacing={4} className='flex items-center'>
                             <Stack direction='row' className='items-center max-w-[89%]' spacing={2}>
                                 <Typography level='body-md font-[PixelFont]' className='w-20'> Username </Typography> 
-                                <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} endDecorator={<Hint props='register'/>} />
+                                <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} endDecorator={<Hint props='registerUsername'/>} />
                             </Stack>
-                            <Stack direction='row' className='items-center max-w-[95%]' spacing={2}>
+                            <Stack direction='row' className='items-center max-w-[89%]' spacing={2}>
                                 <Typography level='body-md font-[PixelFont]' className='w-20'> Password </Typography> 
-                                <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
+                                <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} endDecorator={<Hint props='registerPassword'/>} />
                             </Stack>
                         </Stack>
                         <Stack direction='column' spacing={6} className=''>
-                            <Stack direction='row' spacing={2}>
+                            <Stack direction='row' className='flex justify-center' spacing={2}>
                                 <Typography level='body-md font-[PixelFont]' className='w-20'> Date of Birth </Typography> 
                                 <Input 
-                                    className='max-w-[70%] max-h-[40%]'
-                                    type='datetime-local' 
+                                    className='max-w-[60%] max-h-[40%]'
+                                    type='date' 
+                                    value={dateOfBirth}
                                     onChange={(e) => setDateOfBirth(e.target.value)}
                                 />
                             </Stack>
@@ -137,7 +138,7 @@ export function Login () {
             { isLogin 
                 ? <LoginBlock 
                     key="loginblock" 
-                    user={username}
+                    username={username}
                     password={password}
                     setUsername={setUsername} 
                     setPassword={setPassword} 
@@ -147,6 +148,7 @@ export function Login () {
                 : <RegisterBlock
                     username={username}
                     password={password}
+                    dateOfBirth={dateOfBirth}
                     setUsername={setUsername}
                     setPassword={setPassword}
                     setDateOfBirth={setDateOfBirth}
@@ -154,7 +156,7 @@ export function Login () {
                     onSubmit={onSubmit}
                     />
             }
-                <Box className={`absolute bottom-14 ${alert}`}>
+                <Box className={`absolute bottom-14 ${alertObject.alertCss}`}>
                     <Alert 
                         id="alertfade"
                         startDecorator={alertObject.alertIcon}
@@ -164,7 +166,7 @@ export function Login () {
                         onAnimationEnd={() => setAlertObject({...alertObject, alertCss: "hidden"})}
                         endDecorator={ alertObject.alertColor !== "success" ? 
                             <IconButton onClick={() => setAlertObject({...alertObject, alertCss: "hidden"})}>
-                                {alertObject.alertIcon}
+                                <CloseIcon />
                             </IconButton>
                             : <></>
                         }

@@ -1,5 +1,6 @@
 
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using DBContext;
 using Microsoft.AspNetCore.Mvc;
@@ -74,24 +75,38 @@ public class AccountController
         var hasError = false;
 
         // Convert DateTime properties to DateTime
-        var dateOfBirth = DateTime.Parse(dto.dateOfBirth, CultureInfo.CreateSpecificCulture("en-US")).ToUniversalTime();
+        var dateOfBirth = DateTime.Parse(dto.dateOfBirth, CultureInfo.CreateSpecificCulture("en-US")).ToUniversalTime() + new TimeSpan(0, 0, 0);
 
         // Validation for username
         /*
-            Start of string must:
-            - not start with: any characters + 3 consecutive characters that aren't letters, spaces, or underline
-            
             string must
-            - not have any characters + 2 consecutive space literals
-            - not have any characters + 2 consecutive underscore literals
-            - have at least 4 letter characters
+            - not have 2 consecutive underscores
+            - not have 2 consecutive spaces
+            - not have 4 spaces
+            - not end with a space
+            - have at least 3 consecutive letter characters
         */
         var regexNoWordChar = "^(?!.*_{2})(?:[^ ]* ){0,3}(?!.* {2})([a-zA-Z]{3})[^ ]*$";
+        var regexValidPassword = "^(?=.*[a-zA-Z]{4,})(?=(?:.*[0-9]){5,})(?=(?:.*[^a-zA-Z0-9]){4,}).*$";
         var validUsername = Regex.IsMatch(dto.username, regexNoWordChar, RegexOptions.CultureInvariant);
+        var validPassword = Regex.IsMatch(dto.password, regexValidPassword, RegexOptions.CultureInvariant);
+        var validDateOfBirth = DateTime.Today.Year - dateOfBirth.Year >= 18;
         var isEmptyString = dto.username.Trim() == string.Empty || dto.password.Trim() == string.Empty;
         if (!validUsername || isEmptyString)
         {
-            stringValue = "The username chosen does not follow this app's conventions";
+            stringValue = "The username does not follow this app's conventions";
+            hasError = true;
+        }
+
+        else if (!validPassword)
+        {
+            stringValue = "The password does not follow this app's conventions";
+            hasError = true;
+        }
+
+        else if (!validDateOfBirth)
+        {
+            stringValue = "You must be at least 18 or older to create an account";
             hasError = true;
         }
 

@@ -2,17 +2,7 @@ import { Button, Tooltip } from "@mui/joy";
 type propType = {
     props: string
 }
-/* 
-            Start of string must:
-            - not start with: any characters + 3 consecutive characters that aren't letters, one space, and one underline
-            
-            string must
-            - not have any characters + 2 consecutive space literals
-            - not have any characters + 2 consecutive underscore literals
-            - have at least 4 letter characters
 
-
-*/
 export default function Hint (props : propType) {
     let val = '';
     switch (props.props)
@@ -41,12 +31,22 @@ export default function Hint (props : propType) {
         case 'gear':
             val = 'Describe your gear'
             break;
-        case 'register':
+        case 'registerUsername':
             { 
-                const start = 'The start of the username must:\n\n -not have 3 consecutive characters that aren\'t letters, spaces, or underlines\n';
-                const str1 = '- not have any characters + 2 consecutive space literals\n';
-                const str2 = '- not have any characters + 2 consecutive underscore literals\n';
-                const str3 = '- have at least 4 letter characters'
+                const start = 'The username must:\n\n -not end with a space\n';
+                const str1 = '- not have 2 consecutive space literals\n';
+                const str2 = '- not have 2 consecutive underscore literals\n';
+                const str3 = '- have at least 3 consecutive letter characters\n';
+                const str4 = '- not have a total of 4 spaces\n'
+                val = start + str1 + str2 + str4 + str3;
+                break;
+            }
+        case 'registerPassword':
+            {
+                const start = 'The password must:\n\n';
+                const str1 = '- have at least 4 consecutive letter characters\n';
+                const str2 = '- have at least 5 numeric characters\n';
+                const str3 = '- have at 4 special characters\n';
                 val = start + str1 + str2 + str3;
                 break;
             }
