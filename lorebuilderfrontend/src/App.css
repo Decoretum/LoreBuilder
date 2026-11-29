@@ -112,6 +112,15 @@
   justify-content: center;
 }
 
+.dropdown-content span:last-child {
+  border-bottom: solid #EFBFA5; 
+  border-width: thin;
+}
+
+.dropdown-content span:hover {
+  background-color: #D88F84;
+}
+
 .dropdown-content a:last-child {
   border-bottom: solid #EFBFA5; 
   border-width: thin;

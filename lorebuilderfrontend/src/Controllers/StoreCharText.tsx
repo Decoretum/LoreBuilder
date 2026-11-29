@@ -1,26 +1,39 @@
 import store from '../Redux/store'
+import { AccountHomeStore } from '../Types/HomeTypes';
 
-export type equipmentObject = {
+export type EquipmentObject = {
     equipmentType: string,
     equipmentValue: Array<string>
 };
 
-export default function StoreCharText (textType : string, text : string, equipmentObject?: equipmentObject) {
-    let state = store.getState();
-    console.log(equipmentObject)
+export default function StoreCharText (textType : string, text : string, equipmentObject?: EquipmentObject, accountObject? : AccountHomeStore) {
+    const state = store.getState();
+    console.log(accountObject)
     switch (textType) {
+
+        // Login
+        case '/login':
+            store.dispatch({
+                type: "/login",
+                payload: {
+                    account: {
+                        ...accountObject
+                    }
+                }
+            })
+            break;
 
         // First Page
         case '/origins/present':
-                store.dispatch({
-                    type: 'char/editOrigins',
-                    payload: {
-                        origins: {
-                            ...state.char.origins,
-                            present: text  
-                        }
+            store.dispatch({
+                type: 'char/editOrigins',
+                payload: {
+                    origins: {
+                        ...state.char.origins,
+                        present: text  
                     }
-                })
+                }
+            })
             break;
             
         case '/attributes/physicalInfo':
@@ -102,14 +115,14 @@ export default function StoreCharText (textType : string, text : string, equipme
             // text
         case "/attributes/equipment":
             if (equipmentObject != undefined) {
-                var uuid = equipmentObject.equipmentValue[0];
-                var name = equipmentObject.equipmentValue[1];
-                var desc = equipmentObject.equipmentValue[2];
-                var imgPath = equipmentObject.equipmentValue[3] ?? null;
+                const uuid = equipmentObject.equipmentValue[0];
+                const name = equipmentObject.equipmentValue[1];
+                const desc = equipmentObject.equipmentValue[2];
+                const imgPath = equipmentObject.equipmentValue[3] ?? null;
 
                 // Accessories
                 if (equipmentObject.equipmentType == "accessories") {
-                    var hm : Map<string, Array<string>> = store.getState().char.attributes.equipment.accessories;
+                    const hm : Map<string, Array<string>> = store.getState().char.attributes.equipment.accessories;
                     
                     if (uuid == "none") {
                         hm.set(text, [name, desc, imgPath]);
@@ -140,9 +153,9 @@ export default function StoreCharText (textType : string, text : string, equipme
 
                 // Weapons and Armors
                 else {
-                    var isMainhand = equipmentObject.equipmentType == "mainhand";
-                    var isOffhand = equipmentObject.equipmentType == "offhand";
-                    var hm : Map<string, Array<string>> = isMainhand
+                    const isMainhand = equipmentObject.equipmentType == "mainhand";
+                    const isOffhand = equipmentObject.equipmentType == "offhand";
+                    const hm : Map<string, Array<string>> = isMainhand
                     ? store.getState().char.attributes.equipment.weaponMainHand
                     : store.getState().char.attributes.equipment.weaponOffHand;
 

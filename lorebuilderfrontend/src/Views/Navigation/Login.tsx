@@ -7,11 +7,15 @@ import Stack from '@mui/joy/Stack';
 import Button from '@mui/joy/Button';
 import { JSX, useEffect, useState } from 'react';
 import { authentication } from '../../Controllers/Authentication';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Hint from '../../Components/Hint';
 import CloseIcon from '@mui/icons-material/Close';
 import WarningIcon from '@mui/icons-material/Warning';
 import SuccessIcon from '@mui/icons-material/CheckCircle';
+import { AccountHome, AccountHomeStore } from '../../Types/HomeTypes';
+import GoBack from '../../Controllers/GoBack';
+import { useStore } from 'react-redux';
+import StoreCharText from '../../Controllers/StoreCharText';
 
 
 
@@ -89,12 +93,42 @@ export function Login () {
     const [ isLogin, setIsLogin ] = useState(true);
     const [ dateOfBirth, setDateOfBirth ] = useState('');
     const { register, login, getUserData } = authentication(username, password, dateOfBirth);
+    const nav = useNavigate();
 
     // Alert States
     const [alertObject, setAlertObject] = useState({alertText: "", alertIcon: <></>, alertColor: "", alertCss: "hidden flex width-full"});
     
     const onSubmit = async () => {
-        if (isLogin) login();
+        if (isLogin) {
+            const result : object | AccountHome = await login();
+            if (!result.hasOwnProperty("Success")) {
+                setAlertObject({
+                    ...alertObject,
+                    alertIcon: <WarningIcon />,
+                    alertColor: "danger",
+                    alertText: Object.keys(result)[0] as string,
+                    alertCss: "flex width-full"
+                })
+                openAlert();
+            } else {
+                console.log(result)
+                // This raw date must be converted to UTC when converted to string
+                const storeDateOfBirth = new Date(result.Success["dateOfBirth"]);
+                const storeLastLoggedIn = new Date(result.Success["lastLoggedIn"]);
+                const storeId = result.Success["id"];
+                const storeUsername = result.Success["username"];
+                const storePassword = result.Success["password"];
+                const accountObject : AccountHomeStore = {
+                    id: storeId,
+                    username: storeUsername,
+                    password: storePassword,
+                    dateOfBirth: storeDateOfBirth,
+                    lastLoggedIn: storeLastLoggedIn
+                }
+                StoreCharText('/login', "", undefined, accountObject);
+                GoBack("/", nav);
+            }
+        }
         else {
             const result : object = await register();
             if (result.hasOwnProperty('Success'))
@@ -106,7 +140,7 @@ export function Login () {
                     alertText: Object.keys(result)[0] as string,
                     alertCss: "flex width-full"
                 })
-                setIsLogin(true);
+                
                 openAlert();
             }
             else

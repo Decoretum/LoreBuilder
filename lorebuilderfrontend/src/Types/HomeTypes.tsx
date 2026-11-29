@@ -6,3 +6,5 @@ export type AccountHome = {
     lastLoggedIn: Date,
     loggedIn: boolean
 }
+
+export type AccountHomeStore = Omit<AccountHome, "loggedIn">;

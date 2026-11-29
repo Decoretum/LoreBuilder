@@ -1,22 +1,30 @@
 let initialState = {
-    username : '',
-    password: ''
+    // Account
+    // DOB is date on DB
+    account: {
+        id: '',
+        userName: '',
+        password: '',
+        dateOfBirth: new Date(),
+        lastLoggedIn: new Date()
+    },
 }
 
 export default function userReducer(
-    state : {username: string, password: string} = initialState, 
-    action : {type: string, payload: {username: string, password: string}}) 
+    state = initialState, 
+    action : {type: string, payload: any}) 
     {
     switch (action.type) {
-        case 'user/login' : {
+        case '/login': {
             return {
                 ...state,
-                username: action.payload.username,
-                password: action.payload.password
+                account: {
+                    ...action.payload.account
+                }
             }
         }
 
-        case 'user/logout' : {
+        case '/logout' : {
             return {
                 ...state,
                 username: '',

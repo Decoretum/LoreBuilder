@@ -43,20 +43,25 @@ public class AccountController
         var hashmap = new Dictionary<string, Account>();
         string result;
         acc.username = null;
-        var data = await context.Database.SqlQueryRaw<Account>($"""
-            SELECT *
-            FROM "Accounts"
-            WHERE 
-                "username" = '{dto.username}'
-                AND "password" = '{dto.password}'
-        """).ToListAsync();
+        var accountExists = await context.Accounts
+            .Where(a => a.username == dto.username.Trim()).SingleOrDefaultAsync() != null;
 
-        if (data.Count == 0)
+        var data = await context.Accounts
+            .Where(a => a.username == dto.username.Trim())
+            .Where(a => a.password == dto.password)
+            .SingleOrDefaultAsync<Account>();
+
+        if (accountExists && data == null)
         {
+            result = $"Invalid Login for account \"{dto.username}\"";
+        } else if (!accountExists) {
             result = $"Account \"{dto.username}\" does not exist";
         } else {
             result = "Success";
-            acc = data.First();
+            context.Entry(acc).Property(account => account.lastLoggedIn).CurrentValue = DateTime.Now;
+            acc = data;
+            
+            await context.SaveChangesAsync();
         }
         
         hashmap.Add(result, acc);
@@ -77,15 +82,6 @@ public class AccountController
         // Convert DateTime properties to DateTime
         var dateOfBirth = DateTime.Parse(dto.dateOfBirth, CultureInfo.CreateSpecificCulture("en-US")).ToUniversalTime() + new TimeSpan(0, 0, 0);
 
-        // Validation for username
-        /*
-            string must
-            - not have 2 consecutive underscores
-            - not have 2 consecutive spaces
-            - not have 4 spaces
-            - not end with a space
-            - have at least 3 consecutive letter characters
-        */
         var regexNoWordChar = "^(?!.*_{2})(?:[^ ]* ){0,3}(?!.* {2})([a-zA-Z]{3})[^ ]*$";
         var regexValidPassword = "^(?=.*[a-zA-Z]{4,})(?=(?:.*[0-9]){5,})(?=(?:.*[^a-zA-Z0-9]){4,}).*$";
         var validUsername = Regex.IsMatch(dto.username, regexNoWordChar, RegexOptions.CultureInvariant);

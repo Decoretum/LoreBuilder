@@ -5,41 +5,31 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { JSX } from "react/jsx-runtime";
 import { instance } from "../../Services/AxiosInstance";
-import { AccountHome } from "../../Types/HomeTypes";
+import { AccountHome, AccountHomeStore } from "../../Types/HomeTypes";
+import store from "../../Redux/store";
 
 
 export function Home () {
-	const [user, setUser] = useState<AccountHome>();
-	// const handleOpenChange = useCallback(
-    // (event: React.SyntheticEvent | null, isOpen: boolean) => {
-	// 	type target = {
-	// 		currentSrc : string | undefined,
-	// 		dataset : { id: string }
-	// 	}
-	// 	const target : target = event?.target;
-	// 	let img = undefined;
-	// 	if (target.currentSrc !== undefined)
-	// 	img = (target.currentSrc as string).split("/")[(target.currentSrc as string).split("/").length - 1];
-
-	// 	if (img === undefined) setButtonText(target.dataset.id);
-	// 	else setButtonText(img);
-
-	// 	setOpen(isOpen);
-	// 	setElRef(target);
-	// 	console.log(isOpen)
-	// },[]);
+	const [user, setUser] = useState<AccountHomeStore>();
 
 	useEffect(() => {
 		// Obtain logged-in user
-		let acc : AccountHome;
-		const request = instance.get(
-			"/api/AccountController/RetrieveAccount"
-		);
-		request.then((data) => {
-			acc = data.data;
-			setUser(acc);
-			console.log(acc)
-		});
+		const storeAccount = store.getState().user.account;
+		setUser(storeAccount);
+		console.log(storeAccount);
+
+		if (storeAccount == null && storeAccount == undefined)
+		{
+			let acc : AccountHome;
+			const request = instance.get(
+				"/api/AccountController/RetrieveAccount"
+			);
+			request.then((data) => {
+				acc = data.data;
+				setUser(acc);
+				console.log(acc)
+			});
+		}
 	}, []);
 
     // From DB, if user is not "logout", then login this user
@@ -149,8 +139,9 @@ export function Home () {
 								<div className='dropdown-content bg-[#FFF6DA]'
 									id="character-menu"
 									>
-									<Link to={'/'}>Settings & Information</Link>
 									<Link to={'/login'}>{ user?.username == null ? "Register / Login" : "Profile" }</Link>
+									<Link to={'/'}>Settings & Information</Link>
+									{ user?.username != null && <Link /*onClick={() => }*/>Logout</Link> }
 								</div>
 							</Stack>
 						</Stack>

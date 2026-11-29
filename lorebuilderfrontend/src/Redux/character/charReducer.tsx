@@ -44,17 +44,7 @@ export type stateTypeAttributes = {
 }
 
 let initialState = {
-    // Account
-    // DOB is date on DB
-    account: {
-        id: '',
-        userName: '',
-        password: '',
-        dateOfBirth: ''
-    },
-
     // Character
-    accountId: '',
     origins: {
         past: '',
         present: '',
@@ -105,25 +95,25 @@ export default function charReducer(
     {
     switch (action.type) {
         case 'char/editOrigins': {
-                let { images } = action.payload;
-                let newImageArr = state.origins.images;
-                if (images != undefined) {
-                    for (let i = 0; i <= images.length - 1; i++) {
-                        let image = images[i];
-                        if (!newImageArr.includes(image)) {
-                            newImageArr.push(image);
-                        }
-                    }   
-    
-                }
-
-                return {
-                    ...state,
-                    origins: {
-                        ...action.payload.origins,
-                        images: newImageArr
+            let { images } = action.payload;
+            let newImageArr = state.origins.images;
+            if (images != undefined) {
+                for (let i = 0; i <= images.length - 1; i++) {
+                    let image = images[i];
+                    if (!newImageArr.includes(image)) {
+                        newImageArr.push(image);
                     }
+                }   
+
+            }
+
+            return {
+                ...state,
+                origins: {
+                    ...action.payload.origins,
+                    images: newImageArr
                 }
+            }
         }
 
         case 'char/editAttributes': {

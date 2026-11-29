@@ -11,8 +11,7 @@ export function authentication (username: string, password: string, dateOfBirth:
                 password: password
             }
         );
-        console.log(request)
-        return request.data as AccountHome;
+        return request.data as AccountHome || Object;
     }
     
 
