@@ -39,27 +39,25 @@ public class AccountController
     [HttpPost("Login")]
     async public Task<Dictionary<string, Account>> Login([FromBody] LoginDTO dto)
     {
-        var acc = new Account();
         var hashmap = new Dictionary<string, Account>();
         string result;
-        acc.username = null;
         var accountExists = await context.Accounts
             .Where(a => a.username == dto.username.Trim()).SingleOrDefaultAsync() != null;
 
-        var data = await context.Accounts
+        var acc = await context.Accounts
             .Where(a => a.username == dto.username.Trim())
             .Where(a => a.password == dto.password)
             .SingleOrDefaultAsync<Account>();
 
-        if (accountExists && data == null)
+        if (accountExists && acc == null)
         {
             result = $"Invalid Login for account \"{dto.username}\"";
         } else if (!accountExists) {
             result = $"Account \"{dto.username}\" does not exist";
         } else {
             result = "Success";
-            context.Entry(acc).Property(account => account.lastLoggedIn).CurrentValue = DateTime.Now;
-            acc = data;
+            acc.lastLoggedIn = DateTime.Now.ToUniversalTime();
+            acc.loggedIn = true;
             
             await context.SaveChangesAsync();
         }

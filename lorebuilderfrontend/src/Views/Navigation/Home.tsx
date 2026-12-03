@@ -2,23 +2,25 @@ import { Box, Button, Stack, ToggleButtonGroup, Typography } from "@mui/joy";
 import { ClickAwayListener } from "@mui/material";
 import { useEffect } from "react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { JSX } from "react/jsx-runtime";
 import { instance } from "../../Services/AxiosInstance";
 import { AccountHome, AccountHomeStore } from "../../Types/HomeTypes";
 import store from "../../Redux/store";
+import StoreCharText from "../../Controllers/StoreCharText";
+import GoBack from "../../Controllers/GoBack";
 
 
 export function Home () {
 	const [user, setUser] = useState<AccountHomeStore>();
-
+	
 	useEffect(() => {
 		// Obtain logged-in user
 		const storeAccount = store.getState().user.account;
 		setUser(storeAccount);
 		console.log(storeAccount);
 
-		if (storeAccount == null && storeAccount == undefined)
+		if (storeAccount.id === "" || storeAccount == undefined)
 		{
 			let acc : AccountHome;
 			const request = instance.get(
@@ -28,13 +30,27 @@ export function Home () {
 				acc = data.data;
 				setUser(acc);
 				console.log(acc)
+
+				// This raw date must be converted to UTC when converted to string
+				const storeDateOfBirth = new Date(acc["dateOfBirth"]);
+				const storeLastLoggedIn = new Date(acc["lastLoggedIn"]);
+				const storeId = acc["id"];
+				const storeUsername = acc["username"];
+				const storePassword = acc["password"];
+				const accountObject : AccountHomeStore = {
+					id: storeId,
+					username: storeUsername,
+					password: storePassword,
+					dateOfBirth: storeDateOfBirth,
+					lastLoggedIn: storeLastLoggedIn
+				}
+				StoreCharText('/login', "", undefined, accountObject);
 			});
 		}
 	}, []);
 
     // From DB, if user is not "logout", then login this user
     function MenuBlock(props : any) : JSX.Element {
-		console.log("Rendering MenuBlock() with props: " + props)
 		return (
             <>
 				<Stack	
@@ -152,7 +168,6 @@ export function Home () {
     }
 
 	function BodyBlock() : JSX.Element {
-		console.log("Rendering BodyBlock()");
 		const [color, setColor] = useState('#C2441C')
 		return (
 			<Stack direction={'column'} className='flex overflow-y-auto border mt-[5%] p-8 bg-[#fae5ac] max-h-80 gap-8'>
