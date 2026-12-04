@@ -1,7 +1,7 @@
 import { Box, Button, Card, Grid, Typography } from "@mui/joy";
 import { useEffect, useState } from "react";
 import { Character } from '../../Controllers/Character'
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import GoBack from "../../Controllers/GoBack";
 

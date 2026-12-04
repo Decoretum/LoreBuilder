@@ -66,8 +66,34 @@ public class AccountController
         return hashmap;
     }
 
+    [HttpPost("Logout")]
+    async public Task<Dictionary<string, string>> Logout([FromBody] LoginDTO dto)
+    {
+        var key = "";
+        var stringResult = "";
+        var hm = new Dictionary<string, string>();
+        var acc = await context.Accounts
+            .Where(a => a.username == dto.username)
+            .Where(a => a.password == dto.password).SingleAsync();
+        if (acc != null)
+        {
+            acc.loggedIn = false;
+            key = "Success";
+            stringResult = "Account Succesfully Logged Out";
+        }
+        else
+        {
+            key = "Fail";
+            stringResult = "Logout Failed. Please try again later";
+        }
+        hm.Add(key, stringResult);
+        await context.SaveChangesAsync();
+        return hm;
+    }
+
     // Date Properties are converted from string to DateTime
     // DateTime string must be formatted to: { mm/dd/yyyy h:mm AM/PM }
+    // DateTime must be registered as UTC in DB, but it can be easily converted back to Local Time
     [HttpPost("Register")]
     async public Task<Dictionary<string, Account>> Register([FromBody] RegisterDTO dto)
     {
@@ -86,6 +112,7 @@ public class AccountController
         var validPassword = Regex.IsMatch(dto.password, regexValidPassword, RegexOptions.CultureInvariant);
         var validDateOfBirth = DateTime.Today.Year - dateOfBirth.Year >= 18;
         var isEmptyString = dto.username.Trim() == string.Empty || dto.password.Trim() == string.Empty;
+        var trackNewAccount = context.Accounts.AddAsync(acc);
         if (!validUsername || isEmptyString)
         {
             stringValue = "The username does not follow this app's conventions";
@@ -118,7 +145,7 @@ public class AccountController
                 acc.password = dto.password;
                 acc.dateOfBirth = dateOfBirth;
                 acc.loggedIn = loggedIn;
-                await context.Accounts.AddAsync(acc);
+                await trackNewAccount;
                 await context.SaveChangesAsync();
             }
         }

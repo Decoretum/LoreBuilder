@@ -27,8 +27,9 @@ export default function userReducer(
         case '/logout' : {
             return {
                 ...state,
-                username: '',
-                password: ''
+                account: {
+                    ...action.payload.account
+                }
             }
         }
 

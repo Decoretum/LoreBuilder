@@ -2,7 +2,7 @@ import axios from "axios";
 import { instance } from "../Services/AxiosInstance";
 import { AccountHome } from "../Types/HomeTypes";
 
-export function authentication (username: string, password: string, dateOfBirth: string) {
+export function authentication (username?: string, password?: string, dateOfBirth?: string) {
     const login = async () => {
         const request = await instance.post(
             `/api/AccountController/Login`,
@@ -14,6 +14,16 @@ export function authentication (username: string, password: string, dateOfBirth:
         return request.data as AccountHome || Object;
     }
     
+    const logout = async () => {
+        const request = await instance.post(
+            `/api/AccountController/Logout`,
+            {
+                username: username,
+                password: password
+            }
+        );
+        return request.data;
+    };
 
     const getUserData = () => {
         console.log(document.cookie);
@@ -41,6 +51,7 @@ export function authentication (username: string, password: string, dateOfBirth:
     return {
         register,
         login,
+        logout,
         getUserData
     }
 }

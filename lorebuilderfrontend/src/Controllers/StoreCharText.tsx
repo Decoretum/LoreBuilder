@@ -22,7 +22,19 @@ export default function StoreCharText (textType : string, text : string, equipme
                 }
             })
             break;
-
+        
+        // Logout
+        case '/logout':
+            store.dispatch({
+                type: "/logout",
+                payload: {
+                    account: {
+                        ...accountObject
+                    }
+                }
+            })
+            break;
+            
         // First Page
         case '/origins/present':
             store.dispatch({

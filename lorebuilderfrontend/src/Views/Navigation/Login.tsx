@@ -1,20 +1,17 @@
-import Background from '../assets/vg.jpeg';
 import { Alert, Card, IconButton, Typography } from '@mui/joy';
 import Input from '@mui/joy/Input';
-import Grid from '@mui/joy/Grid';
 import Box from '@mui/joy/Box';
 import Stack from '@mui/joy/Stack';
 import Button from '@mui/joy/Button';
 import { JSX, useEffect, useState } from 'react';
 import { authentication } from '../../Controllers/Authentication';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import Hint from '../../Components/Hint';
 import CloseIcon from '@mui/icons-material/Close';
 import WarningIcon from '@mui/icons-material/Warning';
 import SuccessIcon from '@mui/icons-material/CheckCircle';
 import { AccountHome, AccountHomeStore } from '../../Types/HomeTypes';
 import GoBack from '../../Controllers/GoBack';
-import { useStore } from 'react-redux';
 import StoreCharText from '../../Controllers/StoreCharText';
 
 
@@ -92,7 +89,7 @@ export function Login () {
     const [ password, setPassword ] = useState('');
     const [ isLogin, setIsLogin ] = useState(true);
     const [ dateOfBirth, setDateOfBirth ] = useState('');
-    const { register, login, getUserData } = authentication(username, password, dateOfBirth);
+    const { register, login } = authentication(username, password, dateOfBirth);
     const nav = useNavigate();
 
     // Alert States
@@ -126,7 +123,7 @@ export function Login () {
                     lastLoggedIn: storeLastLoggedIn
                 }
                 StoreCharText('/login', "", undefined, accountObject);
-                GoBack("/", nav);
+                GoBack("/HomeLoginSuccess", nav);
             }
         }
         else {

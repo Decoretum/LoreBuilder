@@ -1,7 +1,7 @@
 import { Alert, Box, Button, FormControl, FormLabel, IconButton, Input, Modal, Sheet, Textarea, Typography } from "@mui/joy";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import{ equipmentObject } from "../../Controllers/StoreCharText.tsx"
+import { useNavigate } from "react-router";
+import{ EquipmentObject } from "../../Controllers/StoreCharText.tsx"
 import { WeaponContainer } from "../../Components/Widgets/WeaponContainer.tsx";
 import { AccessoryContainer } from "../../Components/Widgets/AccessoryContainer.tsx";
 import store from '../../Redux/store.tsx'
@@ -246,7 +246,7 @@ export default function CharacterPersonalAttributes ()
         }; 
     }
 
-    function handleEquipmentChange(equipmentType: string, equipmentValue: Array<string>, uuid?: string) : equipmentObject {
+    function handleEquipmentChange(equipmentType: string, equipmentValue: Array<string>, uuid?: string) : EquipmentObject {
         return {
             equipmentType: EquipmentDictionary().get(equipmentType)!,
             equipmentValue: uuid != null || uuid != undefined 

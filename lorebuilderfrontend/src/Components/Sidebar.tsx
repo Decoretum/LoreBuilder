@@ -2,7 +2,7 @@ import Drawer from '@mui/joy/Drawer';
 import Button from '@mui/joy/Button';
 import { Box, Divider, List, ListItem, Typography } from '@mui/joy';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 export function Sidebar () {
     const [open, setOpen] = useState(false);
