@@ -110,7 +110,8 @@ public class AccountController
         var regexValidPassword = "^(?=.*[a-zA-Z]{4,})(?=(?:.*[0-9]){5,})(?=(?:.*[^a-zA-Z0-9]){4,}).*$";
         var validUsername = Regex.IsMatch(dto.username, regexNoWordChar, RegexOptions.CultureInvariant);
         var validPassword = Regex.IsMatch(dto.password, regexValidPassword, RegexOptions.CultureInvariant);
-        var validDateOfBirth = DateTime.Today.Year - dateOfBirth.Year >= 18;
+        var validDateOfBirth = (DateTime.Today.Year - dateOfBirth.Year == 18 && DateTime.Today.Month >= dateOfBirth.Month)
+            || DateTime.Today.Year - dateOfBirth.Year > 18;
         var isEmptyString = dto.username.Trim() == string.Empty || dto.password.Trim() == string.Empty;
         var trackNewAccount = context.Accounts.AddAsync(acc);
         if (!validUsername || isEmptyString)
