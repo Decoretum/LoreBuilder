@@ -86,9 +86,14 @@ export function Home () {
 	useEffect(() => {
 		// Alert Prompt from Sucessful Login
 		const locationState = location.state;
+		console.log(locationState)
 		if (locationState !== null && locationState.hasOwnProperty("loginSuccess") && locationState["loginSuccess"])
 		{
 			openAlert("Login Success!");
+		}
+		else if (locationState !== null && locationState.hasOwnProperty("registerSuccess") && locationState["registerSuccess"])
+		{
+			openAlert("Account Successfully Created!");
 		}
 
 		// Reset Location State

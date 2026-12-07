@@ -141,7 +141,7 @@ public class AccountController
             {
                 stringValue = "An account already has this existing username";
             } else {
-                stringValue = "Success";
+                stringValue = "Account Successfully Created!";
                 acc.username = dto.username;
                 acc.password = dto.password;
                 acc.dateOfBirth = dateOfBirth;

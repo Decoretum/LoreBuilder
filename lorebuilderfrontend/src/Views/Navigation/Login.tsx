@@ -128,7 +128,8 @@ export function Login () {
         }
         else {
             const result : object = await register();
-            if (result.hasOwnProperty('Success'))
+            console.log(result)
+            if (result.hasOwnProperty('Account Successfully Created!'))
             {
                 setAlertObject({
                     ...alertObject,
@@ -137,8 +138,9 @@ export function Login () {
                     alertText: Object.keys(result)[0] as string,
                     alertCss: "flex width-full"
                 })
-                
+                setIsLogin(true);
                 openAlert();
+                // GoBack("/HomeRegisterSuccess", nav);
             }
             else
             {
