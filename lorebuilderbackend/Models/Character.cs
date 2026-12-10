@@ -36,10 +36,9 @@ public class Character
     [Column(TypeName ="text")]
     public string strength { get; set; }
 
-    public occupationArrayDetails occupationDetails { get; set; }
+    public occupationDetails occupations { get; set; }
 
-    public MainHandArrayDetails weaponMainhand { get; set; }
-    public OffHandArrayDetails weaponOffHand { get; set; }
+    public eventDetails events { get; set; }
 
     [Column(TypeName = "varchar[]")]
     public List<string> images { get; set; }
@@ -62,29 +61,25 @@ public class Character
     [Column(TypeName = "varchar[]")]
     public List<string> footGear { get; set; }
 
-    public class occupationArrayDetails
+    public class occupationDetails
     {
-        public List<BasicInfo> data { get; set; }
-    }
-    public class MainHandArrayDetails
-    {
-        public List<WeaponInfo> data { get; set; }
+        public List<basicInfo> data { get; set; }
     }
 
-    public class OffHandArrayDetails
+    public class eventDetails
     {
-        public List<WeaponInfo> data { get; set; }
+        public List<eventInfo> data { get; set; }
     }
 
-    public class BasicInfo
+    public class basicInfo
     {
         public string name { get; set; }
         public string description { get; set; }
     }
 
-    public class WeaponInfo
+    public class eventInfo
     {
-        public string uuid { get; set; }
+        public string name { get; set; }
         public List<string> data { get; set; }
     }
 }

@@ -18,40 +18,14 @@ import CharacterPersonalAttributes from './Views/Creation/CharacterPersonalAttri
 const client = new QueryClient();
 
 function App() {
-  // User Authentication
-  
-  // store.dispatch({
-  //   type: 'char/editAttributes',
-  //   payload: {
-  //     attributes: {
-  //       ...store.getState().char.attributes,
-  //       images: ['Hala', 'Bira']
-  //     }
-      
-  //   }
-  // })
-
-  // store.dispatch({
-  //   type: 'char/editOrigins',
-  //   payload: {
-  //     origins: {
-  //       ...store.getState().char.origins,
-  //       images: ['Hola', 'Noster']
-  //     }
-  //   }
-  // })
-
-  // Character Building Sections
-
-
   return (
     <>
     <QueryClientProvider client={client}>
       <Router>
         <Layout>
           <Routes>
-            <Route path='/login' element={<Login />} />
             <Route path='/'  element={<Home />}  />
+            <Route path='/login' element={<Login />} />
             <Route path='/characters' element={<Characters />} />
             <Route path='/characters/creation/origins' element={<CharacterOrigin />} />
             <Route path='/characters/creation/origins/past' element={<CharacterOriginPast />} />

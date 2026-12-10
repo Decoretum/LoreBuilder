@@ -140,7 +140,6 @@ export function Login () {
                 })
                 setIsLogin(true);
                 openAlert();
-                // GoBack("/HomeRegisterSuccess", nav);
             }
             else
             {
