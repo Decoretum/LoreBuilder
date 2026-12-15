@@ -7,6 +7,7 @@ public class Character
     [Key]
     public int id {get; set;}
 
+    [ForeignKey("account_id")]
     public Account account { get; set; }
 
     [Column(TypeName ="varchar(20)")]

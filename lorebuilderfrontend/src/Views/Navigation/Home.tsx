@@ -1,5 +1,5 @@
 import { Alert, Box, Button, IconButton, Modal, Sheet, Stack, ToggleButtonGroup, Typography } from "@mui/joy";
-import { useEffect } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { JSX } from "react/jsx-runtime";
@@ -50,15 +50,14 @@ function CharacterMenuLinks({loggedIn, fallbackFunction}:{loggedIn: boolean, fal
 	}
 }
 
-export function Home () {
-	const [user, setUser] = useState<AccountHomeStore>();
-	const [modalOpen, setModalOpen] = useState(false);
+interface AlertHandle {
+    openAlert: (alertText: string, isInformational?: boolean) => void;
+}
+
+const HomeAlert = forwardRef<AlertHandle>(( props, ref ) => {
 	const [alertEl, setAlertEl] = useState({alertCss: "opacity-0", alertText: "", alertIcon: <CheckCircleIcon />, alertColor: ""});
-	const [accountInfo, setAccountInfo] = useState(false);
-	const { logout } = authentication(user?.username, user?.password);
-	const location = useLocation();
-	
-    function openAlert(alertText: string, isInformational?: boolean) {
+		
+	function openAlert(alertText: string, isInformational?: boolean) {
 		const alertCss = "fadeOut alert";
 		let alertIcon = <CheckCircleIcon />;
 		let alertColor = "success";
@@ -67,21 +66,48 @@ export function Home () {
 			alertIcon = <AssignmentIndOutlinedIcon />;
 			alertColor = "warning";
 		}
-        const alert = document.getElementById("alertfade");
-        alert!.classList.toggle("fadeOutAlt");
+		const alert = document.getElementById("alertfade");
+		alert!.classList.toggle("fadeOutAlt");
 		setAlertEl({
 			alertCss: alertCss,
 			alertColor: alertColor,
 			alertIcon: alertIcon,
 			alertText: alertText
 		});
-    }
+	}
 
+	useImperativeHandle(ref, () => {
+		return {
+			openAlert,
+		}
+	});
+
+	return (
+		<Alert 
+			id="alertfade"
+			startDecorator={alertEl.alertIcon}
+			variant='soft' 
+			color={alertEl.alertColor}
+			className={`${alertEl.alertCss} flex translate-y-[34%] w-[90%]`}
+		>
+			{alertEl.alertText}
+		</Alert>
+	)
+});
+
+export function Home () {
+	const [user, setUser] = useState<AccountHomeStore>();
+	const [modalOpen, setModalOpen] = useState(false);
+	const [accountInfo, setAccountInfo] = useState(false);
+	const alertRef = useRef<AlertHandle>(null);
+	const { logout } = authentication(user?.username, user?.password);
+	const location = useLocation();
+	
 	function promptCharacterLink() : void
 	{
 		if (Number.isNaN(user?.id) && (user?.username == null || user?.username == ""))
 		{
-			openAlert("Login to Create and View Characters", true);
+			alertRef.current?.openAlert("Login to Create and View Characters", true);
 		}
 	}
 
@@ -100,10 +126,10 @@ export function Home () {
 		const request = await logout();
 		if (request.hasOwnProperty("Success"))
 		{
-			openAlert(request['Success']);
+			alertRef.current?.openAlert(request['Success']);
 			setUser(accountObject);
 		} else {
-			openAlert(request['Fail']);
+			alertRef.current?.openAlert(request['Fail']);
 		}
 			setModalOpen(false);
 	}
@@ -153,11 +179,11 @@ export function Home () {
 		console.log(locationState)
 		if (locationState !== null && locationState.hasOwnProperty("loginSuccess") && locationState["loginSuccess"])
 		{
-			openAlert("Login Success!");
+			alertRef.current?.openAlert("Login Success!");
 		}
 		else if (locationState !== null && locationState.hasOwnProperty("registerSuccess") && locationState["registerSuccess"])
 		{
-			openAlert("Account Successfully Created!");
+			alertRef.current?.openAlert("Account Successfully Created!");
 		}
 
 		// Reset Location State
@@ -432,15 +458,7 @@ export function Home () {
 					<MainBlock />
 
 					{/* Alert */}
-					<Alert 
-						id="alertfade"
-						startDecorator={alertEl.alertIcon}
-						variant='soft' 
-						color={alertEl.alertColor}
-						className={`${alertEl.alertCss} flex translate-y-[34%] w-[90%]`}
-					>
-						{alertEl.alertText}
-					</Alert>
+					<HomeAlert ref={alertRef} />
 
 					{/* Modal */}
 					<Modal 

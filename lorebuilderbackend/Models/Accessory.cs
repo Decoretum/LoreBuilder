@@ -6,6 +6,7 @@ public class Accessory
     [Key]
     public int id { get; set; }
 
+    [ForeignKey("char_id")]
     public Character character { get; set; }
 
     [Column(TypeName ="varchar(20)")]
