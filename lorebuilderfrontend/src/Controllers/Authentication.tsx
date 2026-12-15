@@ -35,6 +35,10 @@ export function authentication (username?: string, password?: string, dateOfBirt
     }
 
     const register = async () => {
+        if (dateOfBirth == "")
+        {
+            return {"Date Of Birth cannot be Empty" : dateOfBirth}
+        }
         const timeDateOptions : object = { month: '2-digit', day: '2-digit', year: '2-digit', hour: "2-digit", minute: "2-digit" };
         const time = new Intl.DateTimeFormat("en-US", timeDateOptions).format(Date.parse(dateOfBirth)).replace(",", "");
         const request = await instance.post(
