@@ -3,6 +3,7 @@ export type AccountHome = {
     username: string,
     password: string,
     dateOfBirth: Date, 
+    dateCreated: Date,
     lastLoggedIn: Date,
     loggedIn: boolean
 }

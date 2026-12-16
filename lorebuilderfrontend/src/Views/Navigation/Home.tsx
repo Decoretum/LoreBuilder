@@ -12,6 +12,11 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined';
 
+
+interface AlertHandle {
+    openAlert: (alertText: string, isInformational?: boolean) => void;
+}
+
 function CharacterMenuLinks({loggedIn, fallbackFunction}:{loggedIn: boolean, fallbackFunction : () => void}) : JSX.Element
 {
 	if (loggedIn)
@@ -50,8 +55,22 @@ function CharacterMenuLinks({loggedIn, fallbackFunction}:{loggedIn: boolean, fal
 	}
 }
 
-interface AlertHandle {
-    openAlert: (alertText: string, isInformational?: boolean) => void;
+function AccountMenuLinks({ user, setAccountInfo, setModalOpen } : { user: AccountHomeStore | undefined, setAccountInfo: (arg: boolean) => void, setModalOpen: (arg: boolean) => void }) : JSX.Element
+{
+	return (
+		<>
+			{ (user?.username != "" && user?.username != null) 
+				? (<Link> Profile </Link>)  
+				: <Link to={'/login'}> Register / Login </Link> 
+			}
+
+			<Link onClick={() => setAccountInfo(true)}>Settings & Information</Link>
+
+			{ (user?.username != "" && user?.username != null) 
+				&& <Link onClick={() => setModalOpen(true)}>Logout</Link> 
+			}
+		</>
+	)
 }
 
 const HomeAlert = forwardRef<AlertHandle>(( props, ref ) => {
@@ -99,6 +118,7 @@ export function Home () {
 	const [user, setUser] = useState<AccountHomeStore>();
 	const [modalOpen, setModalOpen] = useState(false);
 	const [accountInfo, setAccountInfo] = useState(false);
+	const [profileInfo, setProfileInfo] = useState(false);
 	const alertRef = useRef<AlertHandle>(null);
 	const { logout } = authentication(user?.username, user?.password);
 	const location = useLocation();
@@ -158,6 +178,7 @@ export function Home () {
 				// This raw date must be converted to UTC when converted to string
 				const storeDateOfBirth = new Date(acc["dateOfBirth"]);
 				const storeLastLoggedIn = new Date(acc["lastLoggedIn"]);
+				const storeDateCreated = new Date(acc["dateCreated"]);
 				const storeId = acc["id"];
 				const storeUsername = acc["username"];
 				const storePassword = acc["password"];
@@ -166,6 +187,7 @@ export function Home () {
 					username: storeUsername,
 					password: storePassword,
 					dateOfBirth: storeDateOfBirth,
+					dateCreated: storeDateCreated,
 					lastLoggedIn: storeLastLoggedIn
 				}
 				StoreCharText('/login', "", undefined, accountObject);
@@ -177,11 +199,11 @@ export function Home () {
 		// Alert Prompt from Sucessful Login
 		const locationState = location.state;
 		console.log(locationState)
-		if (locationState !== null && locationState.hasOwnProperty("loginSuccess") && locationState["loginSuccess"])
+		if (locationState !== null && locationState.hasOwnProperty("loginSuccess"))
 		{
 			alertRef.current?.openAlert("Login Success!");
 		}
-		else if (locationState !== null && locationState.hasOwnProperty("registerSuccess") && locationState["registerSuccess"])
+		else if (locationState !== null && locationState.hasOwnProperty("registerSuccess"))
 		{
 			alertRef.current?.openAlert("Account Successfully Created!");
 		}
@@ -297,11 +319,9 @@ export function Home () {
 									/>								
 								</Button>	
 								<div className='dropdown-content bg-[#FFF6DA]'
-									id="character-menu"
+									id="account-menu"
 									>
-									<Link to={'/login'}>{ user?.username == "" || user?.username == null ? "Register / Login" : "Profile" }</Link>
-									<Link onClick={() => setAccountInfo(true)}>Settings & Information</Link>
-									{ (user?.username != "" && user?.username != null) && <Link onClick={() => setModalOpen(true)}>Logout</Link> }
+									<AccountMenuLinks user={user} setAccountInfo={setAccountInfo} setModalOpen={setModalOpen} />
 								</div>
 							</Stack>
 						</Stack>
@@ -314,7 +334,7 @@ export function Home () {
 	function MainBlock() : JSX.Element {
 		if(accountInfo)
 		{
-			return <AccountInfoBlock />
+			return <AccountInfoBlock user={user} />
 		}
 
 		// Make this the Last Case
@@ -377,13 +397,58 @@ export function Home () {
 		)	
 	}
 
+	function ProfileBlock() : JSX.Element {
+
+	}
+
 	// Contains Information for:
 	// 1. Logged-in User
 	// 2. Privacy and Statement
 	// Carriage Return for HTML newline: &#10;
-	function AccountInfoBlock() : JSX.Element {
+	function AccountInfoBlock({ user } : { user: AccountHomeStore | undefined }) : JSX.Element {
+		function UserAccountInfo () : JSX.Element | undefined {
+			if (!Number.isNaN(user?.id))
+			{
+				const month = new Intl.DateTimeFormat("en-US", { month: "numeric" }).format(user?.dateOfBirth)
+				const date = user?.dateOfBirth.getDate().toLocaleString();
+				const year = new Intl.DateTimeFormat("en-US", { year: "numeric" }).format(user?.dateOfBirth)
+				const getAge = () => {
+					const init = new Date().getFullYear() - user!.dateOfBirth.getFullYear();
+					const userMonthNum = user!.dateOfBirth.getMonth();
+					const userDayNum = user!.dateOfBirth.getDate();
+					const currentMonthNum = new Date().getMonth();
+					const currentDayNum = new Date().getDate();
+
+					if (currentMonthNum > userMonthNum) return init;
+					else if (currentMonthNum == userMonthNum)
+					{
+						if (currentDayNum >= userDayNum) return init;
+						else return init - 1;
+					}
+					else return init - 1;
+ 				} 
+
+				return (
+					<>
+						<Box className='flex text-left'>
+							<Typography level="h3" sx={{fontFamily: 'PixelFont'}}>
+								Account Information
+							</Typography>
+						</Box>
+						<Box className='flex text-left whitespace-pre wrap-anywhere'>
+							<Typography level="h4" sx={{fontFamily: 'PixelFont'}}>
+								User: { user?.username }&#10;&#10;
+								Date of Birth: &nbsp;{ month }/{ date }/{ year } ({ getAge() } y.o.)&#10;&#10;
+								Last Date & Time of Login:&#10; { user?.lastLoggedIn.toDateString() }, &nbsp;{ user?.lastLoggedIn.toLocaleTimeString() }
+							</Typography>
+						</Box>
+					</>
+				)
+			}
+		}
 		return (
-			<Stack direction={'column'} className='flex overflow-y-auto border mt-[5%] p-8 bg-[#fae5ac] max-h-80 gap-8'>
+			<Stack direction={'column'} className='flex overflow-y-auto border mt-[5%] p-8 bg-[#fae5ac] max-h-80 max-w-[120%] gap-8'>
+				<UserAccountInfo />
 				<Box className='flex justify-start'>
 					<Typography level="h2" sx={{fontFamily: 'PixelFont'}}>
 						Account Privacy & Security

@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using DBContext;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.ObjectPool;
 using Npgsql;
 
 namespace Controllers;
@@ -110,10 +111,22 @@ public class AccountController
         var regexValidPassword = "^(?=.*[a-zA-Z]{4,})(?=(?:.*[0-9]){5,})(?=(?:.*[^a-zA-Z0-9]){4,}).*$";
         var validUsername = Regex.IsMatch(dto.username, regexNoWordChar, RegexOptions.CultureInvariant);
         var validPassword = Regex.IsMatch(dto.password, regexValidPassword, RegexOptions.CultureInvariant);
-        var validDateOfBirth = (DateTime.Today.Year - dateOfBirth.Year == 18 && dateOfBirth.Month >= DateTime.Today.Month)
-            || DateTime.Today.Year - dateOfBirth.Year > 18;
         var isEmptyString = dto.username.Trim() == string.Empty || dto.password.Trim() == string.Empty;
         var trackNewAccount = context.Accounts.AddAsync(acc);
+        bool validDOB()
+        {
+            int init = DateTime.Today.Year - dateOfBirth.Year;
+            int currentMonthNum = DateTime.Today.Month;
+            int currentDayNum = DateTime.Today.Day;
+            int userDayNum = dateOfBirth.Day;
+            int userMonthNum = dateOfBirth.Month;
+            if (currentMonthNum == userMonthNum)
+            {
+                if (currentDayNum < userDayNum) init -= 1; 
+            }
+            else if (currentMonthNum < userMonthNum) init -= 1;
+            return init >= 18;
+        }
         if (!validUsername || isEmptyString)
         {
             stringValue = "The username does not follow this app's conventions";
@@ -126,7 +139,7 @@ public class AccountController
             hasError = true;
         }
 
-        else if (!validDateOfBirth)
+        else if (!validDOB())
         {
             stringValue = "You must be at least 18 or older to create an account";
             hasError = true;
@@ -145,6 +158,7 @@ public class AccountController
                 acc.username = dto.username;
                 acc.password = dto.password;
                 acc.dateOfBirth = dateOfBirth;
+                acc.dateCreated = DateTime.Now;
                 acc.loggedIn = loggedIn;
                 await trackNewAccount;
                 await context.SaveChangesAsync();

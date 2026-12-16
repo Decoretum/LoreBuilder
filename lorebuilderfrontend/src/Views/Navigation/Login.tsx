@@ -3,7 +3,7 @@ import Input from '@mui/joy/Input';
 import Box from '@mui/joy/Box';
 import Stack from '@mui/joy/Stack';
 import Button from '@mui/joy/Button';
-import { JSX, useEffect, useState } from 'react';
+import { JSX, use, useEffect, useState } from 'react';
 import { authentication } from '../../Controllers/Authentication';
 import { useNavigate } from 'react-router';
 import Hint from '../../Components/Hint';
@@ -16,8 +16,8 @@ import StoreCharText from '../../Controllers/StoreCharText';
 
 
 
-function LoginBlock ({username, password, setUsername, setPassword, onSubmit, setIsLogin} 
-    : {username: string, password: string, setUsername: (text: string) => void, setPassword: (text: string) => void, onSubmit: () => void, setIsLogin: (b : boolean) => void}
+function LoginBlock ({ username, password, setUsername, setPassword, onSubmit, setIsLogin, handleEnter } 
+    : { username: string, password: string, setUsername: (text: string) => void, setPassword: (text: string) => void, onSubmit: () => void, setIsLogin: (b : boolean) => void, handleEnter: () => void }
     ) : JSX.Element
 {
     return (
@@ -25,10 +25,10 @@ function LoginBlock ({username, password, setUsername, setPassword, onSubmit, se
                 <Typography level='title-lg' sx={{ fontFamily: 'PixelFont'}}> Sign up </Typography> 
                 <Stack direction='column' gap={1} className='flex justify-center' spacing={2}>
                     <Typography level='body-md font-[PixelFont]' className='w-20'> Username </Typography> 
-                    <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} />
+                    <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleEnter} />
 
                     <Typography level='body-md font-[PixelFont]' className='w-20'> Password </Typography> 
-                    <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleEnter} />
 
                     <Box className='flex flex-col gap-4 items-center'>
                         <Button sx={{ fontFamily: 'PixelFont', maxWidth: '50%', outline: 'none !important' }} onClick={() => onSubmit()} color='success'> Login </Button>
@@ -41,8 +41,8 @@ function LoginBlock ({username, password, setUsername, setPassword, onSubmit, se
     )
 }
 
-function RegisterBlock({username, password, dateOfBirth, setUsername, setPassword, setDateOfBirth, setIsLogin, onSubmit} 
-    : {username: string, password: string, dateOfBirth: string, setUsername: (text: string) => void, setPassword: (text: string) => void, setDateOfBirth: (text: string) => void, setIsLogin: (b: boolean) => void, onSubmit: () => void}
+function RegisterBlock({username, password, dateOfBirth, setUsername, setPassword, setDateOfBirth, setIsLogin, onSubmit, handleEnter} 
+    : {username: string, password: string, dateOfBirth: string, setUsername: (text: string) => void, setPassword: (text: string) => void, setDateOfBirth: (text: string) => void, setIsLogin: (b: boolean) => void, onSubmit: () => void, handleEnter: () => void}
     )
 {
     return (
@@ -52,11 +52,11 @@ function RegisterBlock({username, password, dateOfBirth, setUsername, setPasswor
                         <Stack direction='column' spacing={4} className='flex items-center'>
                             <Stack direction='row' className='items-center max-w-[89%]' spacing={2}>
                                 <Typography level='body-md font-[PixelFont]' className='w-20'> Username </Typography> 
-                                <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} endDecorator={<Hint props='registerUsername'/>} />
+                                <Input placeholder='Username' value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={handleEnter} endDecorator={<Hint props='registerUsername'/>} />
                             </Stack>
                             <Stack direction='row' className='items-center max-w-[89%]' spacing={2}>
                                 <Typography level='body-md font-[PixelFont]' className='w-20'> Password </Typography> 
-                                <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} endDecorator={<Hint props='registerPassword'/>} />
+                                <Input placeholder='Password' type='password' value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={handleEnter} endDecorator={<Hint props='registerPassword'/>} />
                             </Stack>
                         </Stack>
                         <Stack direction='column' spacing={6} className=''>
@@ -94,6 +94,11 @@ export function Login () {
 
     // Alert States
     const [alertObject, setAlertObject] = useState({alertText: "", alertIcon: <></>, alertColor: "", alertCss: "hidden flex width-full"});
+
+    async function handleEnter(e : KeyboardEvent)
+    {
+        if (e.key == "Enter") await onSubmit();
+    }
     
     const onSubmit = async () => {
         if (isLogin) {
@@ -176,6 +181,7 @@ export function Login () {
                     setPassword={setPassword} 
                     onSubmit={onSubmit}
                     setIsLogin={setIsLogin}
+                    handleEnter={handleEnter}
                     /> 
                 : <RegisterBlock
                     username={username}
@@ -186,6 +192,7 @@ export function Login () {
                     setDateOfBirth={setDateOfBirth}
                     setIsLogin={setIsLogin}
                     onSubmit={onSubmit}
+                    handleEnter={handleEnter}
                     />
             }
                 <Box className={`absolute bottom-14 ${alertObject.alertCss}`}>
