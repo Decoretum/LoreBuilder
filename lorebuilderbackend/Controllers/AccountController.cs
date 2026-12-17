@@ -28,12 +28,12 @@ public class AccountController
     {
         Account acc = new Account();
         acc.username = null;
-        var data = await context.Database.SqlQueryRaw<Account>($"SELECT * FROM \"Accounts\" WHERE \"loggedIn\" = TRUE").ToListAsync();
-        if (data.Count == 0)
+        var data = await context.Accounts.Where<Account>(a => a.loggedIn == true).SingleOrDefaultAsync<Account>();
+        if (data == null)
         {
                 Console.WriteLine("No Account has logged in!");
         }
-        else acc = data.First();
+        else acc = data;
         return acc;
     }
 
@@ -57,9 +57,8 @@ public class AccountController
             result = $"Account \"{dto.username}\" does not exist";
         } else {
             result = "Success";
-            acc.lastLoggedIn = DateTime.Now.ToUniversalTime();
-            acc.dateCreated = DateTime.Now.ToUniversalTime();
-            acc.loggedIn = true;
+            context.Entry(acc!).Property(a => a.lastLoggedIn).CurrentValue = DateTime.Now.ToUniversalTime();
+            context.Entry(acc!).Property(a => a.loggedIn).CurrentValue = true;
             
             await context.SaveChangesAsync();
         }
@@ -79,7 +78,7 @@ public class AccountController
             .Where(a => a.password == dto.password).SingleAsync();
         if (acc != null)
         {
-            acc.loggedIn = false;
+            context.Entry(acc).Property(a => a.loggedIn).CurrentValue = false;
             key = "Success";
             stringResult = "Account Succesfully Logged Out";
         }
