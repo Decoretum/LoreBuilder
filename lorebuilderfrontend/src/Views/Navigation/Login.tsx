@@ -117,6 +117,7 @@ export function Login () {
                 // This raw date must be converted to UTC when converted to string
                 const storeDateOfBirth = new Date(result.Success["dateOfBirth"]);
                 const storeLastLoggedIn = new Date(result.Success["lastLoggedIn"]);
+                const storeDateCreated = new Date(result.Success["dateCreated"]);
                 const storeId = result.Success["id"];
                 const storeUsername = result.Success["username"];
                 const storePassword = result.Success["password"];
@@ -125,6 +126,7 @@ export function Login () {
                     username: storeUsername,
                     password: storePassword,
                     dateOfBirth: storeDateOfBirth,
+                    dateCreated: storeDateCreated,
                     lastLoggedIn: storeLastLoggedIn
                 }
                 StoreCharText('/login', "", undefined, accountObject);

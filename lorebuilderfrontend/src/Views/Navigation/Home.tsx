@@ -138,7 +138,8 @@ export function Home () {
 			username: "",
 			password: "",
 			dateOfBirth: new Date(),
-			lastLoggedIn: new Date()
+			dateCreated: new Date(),
+			lastLoggedIn: new Date(),
 		}
 
 		StoreCharText('/logout', "", undefined, accountObject);
@@ -158,6 +159,7 @@ export function Home () {
 		// Obtain logged-in user
 		const storeAccount = store.getState().user.account;
 		setUser(storeAccount);
+		console.log(storeAccount)
 
 		if (storeAccount.id === "" || storeAccount == undefined)
 		{
@@ -172,7 +174,6 @@ export function Home () {
 				{
 					acc.id = NaN;
 				}
-				setUser(acc);
 				console.log(acc)
 
 				// This raw date must be converted to UTC when converted to string
@@ -190,6 +191,8 @@ export function Home () {
 					dateCreated: storeDateCreated,
 					lastLoggedIn: storeLastLoggedIn
 				}
+				setUser(accountObject);
+				console.log(accountObject)
 				StoreCharText('/login', "", undefined, accountObject);
 			});
 		}
@@ -407,25 +410,44 @@ export function Home () {
 	// Carriage Return for HTML newline: &#10;
 	function AccountInfoBlock({ user } : { user: AccountHomeStore | undefined }) : JSX.Element {
 		function UserAccountInfo () : JSX.Element | undefined {
+			console.log(user)
 			if (!Number.isNaN(user?.id))
 			{
 				const month = new Intl.DateTimeFormat("en-US", { month: "numeric" }).format(user?.dateOfBirth)
 				const date = user?.dateOfBirth.getDate().toLocaleString();
 				const year = new Intl.DateTimeFormat("en-US", { year: "numeric" }).format(user?.dateOfBirth)
-				const getAge = () => {
-					const init = new Date().getFullYear() - user!.dateOfBirth.getFullYear();
-					const userMonthNum = user!.dateOfBirth.getMonth();
-					const userDayNum = user!.dateOfBirth.getDate();
+				const getAge = (userDate: Date | undefined, isAccountAge?: boolean) => {
+					const userMonthNum = userDate?.getMonth();
+					const userDayNum = userDate?.getDate();
+					const userYearNum = userDate?.getFullYear();
 					const currentMonthNum = new Date().getMonth();
 					const currentDayNum = new Date().getDate();
-
-					if (currentMonthNum > userMonthNum) return init;
-					else if (currentMonthNum == userMonthNum)
+					const currentDayYear = new Date().getFullYear();
+					if (!isAccountAge)
 					{
-						if (currentDayNum >= userDayNum) return init;
+						const init = currentDayYear - userDate!.getFullYear();
+						if (currentMonthNum > userMonthNum) return init;
+						else if (currentMonthNum == userMonthNum)
+						{
+							if (currentDayNum >= userDayNum) return init;
+							else return init - 1;
+						}
 						else return init - 1;
 					}
-					else return init - 1;
+
+					else
+					{
+						console.log(user)
+						let monthAccountAge = ((currentDayYear - userYearNum) * 12);
+						if (currentMonthNum < userMonthNum) monthAccountAge += currentMonthNum;
+						else if (currentMonthNum == userMonthNum)
+						{
+							if (currentDayNum < userDayNum) monthAccountAge += (currentMonthNum -1);
+							else monthAccountAge += (currentMonthNum - userMonthNum);
+						}	
+						else monthAccountAge += (currentMonthNum - userMonthNum)				
+						return monthAccountAge;	
+					} 
  				} 
 
 				return (
@@ -436,10 +458,11 @@ export function Home () {
 							</Typography>
 						</Box>
 						<Box className='flex text-left whitespace-pre wrap-anywhere'>
-							<Typography level="h4" sx={{fontFamily: 'PixelFont'}}>
+							<Typography level="body-lg" sx={{fontFamily: 'PixelFont'}}>
 								User: { user?.username }&#10;&#10;
-								Date of Birth: &nbsp;{ month }/{ date }/{ year } ({ getAge() } y.o.)&#10;&#10;
-								Last Date & Time of Login:&#10; { user?.lastLoggedIn.toDateString() }, &nbsp;{ user?.lastLoggedIn.toLocaleTimeString() }
+								Date of Birth: &nbsp;{ month }/{ date }/{ year } ({ getAge(user?.dateOfBirth) } y.o.)&#10;&#10;
+								Last Date & Time of Login:&#10; { user?.lastLoggedIn.toDateString() }, &nbsp;{ user?.lastLoggedIn.toLocaleTimeString() }&#10;&#10;
+								Account Age: { getAge(user?.dateCreated, true) }&nbsp; months
 							</Typography>
 						</Box>
 					</>

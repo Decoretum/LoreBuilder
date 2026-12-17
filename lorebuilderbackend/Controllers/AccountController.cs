@@ -58,6 +58,7 @@ public class AccountController
         } else {
             result = "Success";
             acc.lastLoggedIn = DateTime.Now.ToUniversalTime();
+            acc.dateCreated = DateTime.Now.ToUniversalTime();
             acc.loggedIn = true;
             
             await context.SaveChangesAsync();
@@ -158,7 +159,7 @@ public class AccountController
                 acc.username = dto.username;
                 acc.password = dto.password;
                 acc.dateOfBirth = dateOfBirth;
-                acc.dateCreated = DateTime.Now;
+                acc.dateCreated = DateTime.Now.ToUniversalTime();
                 acc.loggedIn = loggedIn;
                 await trackNewAccount;
                 await context.SaveChangesAsync();

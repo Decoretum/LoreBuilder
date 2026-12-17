@@ -6,6 +6,7 @@ let initialState = {
         userName: '',
         password: '',
         dateOfBirth: new Date(),
+        dateCreated: new Date(),
         lastLoggedIn: new Date()
     },
 }
