@@ -5,7 +5,7 @@ import './index.css'
 import {HashRouter as Router, Routes, Route} from 'react-router';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Login } from './Views/Navigation/Login.tsx'
-import { Home } from './Views/Navigation/Home.tsx'
+import { Home } from './Views/Navigation/Home/Home.tsx'
 import { Characters } from './Views/Navigation/Characters.tsx'
 import { Layout } from './Views/Recurring/Layout.tsx'
 

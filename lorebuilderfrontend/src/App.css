@@ -142,6 +142,11 @@
   animation-fill-mode: both;
 }
 
+/* Home Page - News */
+#TitleHeader span {
+  font-family: "PixelFont";
+}
+
 /* Login Page */
 .betterlink {
   cursor: pointer;
